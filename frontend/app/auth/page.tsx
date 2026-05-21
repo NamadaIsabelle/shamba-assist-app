@@ -19,12 +19,17 @@ export default function AuthPage() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            fullName: (document.getElementById("fullName") as HTMLInputElement)?.value,
-            email: (document.getElementById("email") as HTMLInputElement)?.value,
-            password: (document.getElementById("password") as HTMLInputElement)?.value,
-            role: role === "farmer" ? "FARMER" : "AGRONOMIST",
-            location: (document.getElementById("location") as HTMLInputElement)?.value,
-          }),
+  fullName: (document.getElementById("fullName") as HTMLInputElement)?.value,
+  email: (document.getElementById("email") as HTMLInputElement)?.value,
+  password: (document.getElementById("password") as HTMLInputElement)?.value,
+  role: role === "farmer" ? "FARMER" : "AGRONOMIST",
+  location: (document.getElementById("location") as HTMLInputElement)?.value,
+  ...(role === "agronomist" && {
+    qualification: (document.getElementById("qualification") as HTMLSelectElement)?.value,
+    institution: (document.getElementById("institution") as HTMLInputElement)?.value,
+    yearsOfExperience: (document.getElementById("experience") as HTMLInputElement)?.value,
+  }),
+}),
         });
         const data = await res.json();
         if (res.ok) {
@@ -128,11 +133,57 @@ export default function AuthPage() {
             )}
 
             {mode === "signup" && role === "farmer" && (
-              <div>
-                <label>Location / County</label>
-                <input id="location" type="text" placeholder="e.g. Kisii, Nyanza" />
-              </div>
-            )}
+  <div>
+    <label>Location / County</label>
+    <input id="location" type="text" placeholder="e.g. Kisii, Nyanza" />
+  </div>
+)}
+
+{mode === "signup" && role === "agronomist" && (
+  <>
+    <div>
+      <label>Location / County</label>
+      <input id="location" type="text" placeholder="e.g. Kisii, Nyanza" />
+    </div>
+    <div>
+      <label>Qualification</label>
+      <select id="qualification" style={{ width: "100%", background: "rgba(255,255,255,0.05)", border: "0.5px solid rgba(255,255,255,0.15)", borderRadius: "10px", padding: "0.75rem 1rem", color: "#e8f0e1", fontFamily: "'DM Sans', sans-serif", fontSize: "0.9rem", outline: "none" }}>
+        <option value="" style={{ background: "#0e1a0f" }}>Select your qualification</option>
+        <option value="certificate" style={{ background: "#0e1a0f" }}>Certificate in Agriculture</option>
+        <option value="diploma" style={{ background: "#0e1a0f" }}>Diploma in Agriculture / Agronomy</option>
+        <option value="degree" style={{ background: "#0e1a0f" }}>Bachelor's Degree — Agriculture / Plant Science</option>
+        <option value="masters" style={{ background: "#0e1a0f" }}>Master's Degree or above</option>
+      </select>
+    </div>
+    <div>
+      <label>Institution</label>
+      <input id="institution" type="text" placeholder="e.g. Kisii University, Egerton University" />
+    </div>
+    <div>
+      <label>Years of experience</label>
+      <input id="experience" type="number" min="0" max="50" placeholder="e.g. 2" />
+    </div>
+    <div>
+      <label>Upload qualification document</label>
+      <div style={{ border: "0.5px dashed rgba(255,255,255,0.15)", borderRadius: "10px", padding: "1.25rem", textAlign: "center", cursor: "pointer", transition: "border-color 0.2s" }}
+        onClick={() => document.getElementById("docUpload")?.click()}>
+        <input id="docUpload" type="file" accept=".pdf,.jpg,.jpeg,.png" style={{ display: "none" }} onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) {
+            const label = document.getElementById("docLabel");
+            if (label) label.textContent = `✓ ${file.name}`;
+          }
+        }} />
+        <div style={{ fontSize: "1.5rem", marginBottom: "0.35rem" }}>📄</div>
+        <div id="docLabel" style={{ fontSize: "0.8rem", color: "rgba(232,240,225,0.4)" }}>Click to upload certificate, diploma or degree</div>
+        <div style={{ fontSize: "0.72rem", color: "rgba(232,240,225,0.25)", marginTop: "4px" }}>PDF, JPG or PNG · Max 5MB</div>
+      </div>
+    </div>
+    <div style={{ background: "rgba(212,147,10,0.08)", border: "0.5px solid rgba(212,147,10,0.2)", borderRadius: "10px", padding: "0.85rem 1rem", fontSize: "0.78rem", color: "rgba(245,237,224,0.6)", lineHeight: 1.6 }}>
+      ⏳ After registering, your application will be reviewed by the ShambaAssist admin. You will be notified once verified and can start accepting farm visits.
+    </div>
+  </>
+)}
 
             <div>
               <label>Email address</label>
